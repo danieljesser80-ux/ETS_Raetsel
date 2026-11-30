@@ -7,7 +7,6 @@ const REASONS = {
   voll: 'Leider sind alle Plätze belegt.',
   nicht_angemeldet: 'Du bist noch nicht angemeldet.',
   keine_gruppe: 'Du hast noch keine Gruppe.',
-  falsche_phase: 'Das ist jetzt nicht möglich (falsche Phase).',
   bereits_geloest: 'Eure Gruppe hat die Wortaufgabe bereits abgeschlossen.',
   zu_schnell: 'Nicht so schnell! Bitte kurz warten und dann erneut senden.',
   nicht_berechtigt: 'Falscher Admincode.',
@@ -29,7 +28,7 @@ const REASONS = {
   ungueltige_loesung: 'Bei Schätzfragen muss die Lösung eine ganze Zahl sein.',
   ungueltiges_bild: 'Ungültiger Bildlink (https://… oder relativer Pfad).',
   ungueltige_schwierigkeit: 'Bitte leicht, mittel oder schwer auswählen.',
-  ungueltige_punktestaffel: 'Je Stufe neun nicht ansteigende ganze Punktewerte von 0 bis 10000 eintragen.',
+  ungueltige_punktestaffel: 'Je Stufe neun oder elf nicht ansteigende ganze Punktewerte von 0 bis 10000 eintragen.',
   ungueltige_wortliste: 'Eindeutige Wörter aus A–Z eintragen; keine leeren Zeilen, Umlaute oder ß.',
   ungueltige_aufgaben: 'Die Aufgabendatei enthält Fehler oder ist leer; Liste prüfen.',
   ungueltige_id: 'Ungültige Aufgaben-ID.',
@@ -52,7 +51,17 @@ const PHASES = {
   aufgabe_abgeschlossen: 'Spiele beendet',
 };
 
-export function reasonText(reason) {
+export function reasonText(reason, context = null) {
+  if (reason === 'falsche_phase') {
+    const messages = {
+      anmelden: 'Die Anmeldung ist derzeit geschlossen.',
+      wort: 'Das Gruppenwort kann in dieser Spielphase nicht mehr eingegeben werden.',
+      aufgabe_oeffnen: 'Dieses Rätsel kann in der aktuellen Phase nicht geöffnet werden.',
+      aufgabe_senden: 'Für diese Aufgabe kann jetzt keine Antwort mehr gesendet werden.',
+      aufgeben: 'In der aktuellen Phase kann nicht mehr aufgegeben werden.',
+    };
+    return messages[context] || 'Die Aktion ist in der aktuellen Spielphase nicht möglich.';
+  }
   if (typeof reason === 'string' && Object.prototype.hasOwnProperty.call(REASONS, reason)) {
     return REASONS[reason];
   }

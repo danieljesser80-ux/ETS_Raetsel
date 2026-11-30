@@ -1,6 +1,6 @@
 # Testkonzept und Testspezifikation – Weihnachtsfeierspiel
 
-**Dokument-ID:** DOC-006 | **Version:** 0.36 | **Datum:** 20.11.2026
+**Dokument-ID:** DOC-006 | **Version:** 0.43 | **Datum:** 30.11.2026
 
 **Status:** Entwurf; fachliche und technische Freigaben unverändert ausstehend.
 
@@ -98,7 +98,7 @@ Unit-Tests prüfen Komponentenverträge; Integrationstests prüfen reale Schnitt
 
 ## 2. Testprotokolle
 
-Ausführungsnachweise werden getrennt von dieser Spezifikation je Testlauf unter `testprotokolle/` abgelegt. Ein Protokoll enthält die Angaben aus Abschnitt 1.1 und verweist auf die ausgeführten TST-IDs sowie den geprüften Dokument-/Softwarestand. Automatisierte Tests liegen unter `tests/` (Befehl `npm test`) und tragen die TST-ID im Titel. Erster Lauf: [Lauf 001](../testprotokolle/lauf-001.md).
+Ausführungsnachweise werden getrennt von dieser Spezifikation je ausgeführtem Testlauf unter `testprotokolle/` abgelegt. Ein Protokoll enthält die Angaben aus Abschnitt 1.1 und verweist auf die ausgeführten TST-IDs sowie den geprüften Dokument-/Softwarestand. Automatisierte Tests liegen unter `tests/` und tragen die TST-ID im Titel; ihre Ausführung ist seit AEN-081 optional und erfolgt nur auf ausdrücklichen Wunsch beziehungsweise manuell (`npm run test:schnell`, `npm test` oder GitHub Actions). Erster Lauf: [Lauf 001](../testprotokolle/lauf-001.md).
 
 ## Ergänzende Nachweise und Prüfungen OFF-065–068
 
@@ -233,3 +233,54 @@ DOM-/PGlite-Tests belegen nicht die Abnahme auf dem Kundenstand; TST-K-022 bleib
 | TST-U-041 | Unit/UI | Nach Abschluss des Gruppenworts zeigt ein Spielleiter den hervorgehobenen nächsten Schritt „Wähle ein offenes Rätsel“, Mitglieder einen Wartehinweis mit bekanntem Spielleiternamen. Der Statusblock beschriftet Punkte und Rätselfortschritt; die Platzspalte bleibt mobil ausblendbar. Aufgaben erhalten aus dem bestehenden Zustand die kompakten Klassen/Textzustände `Noch offen`, `Zeit läuft`, `Richtig`, `Falsch`, `Aufgegeben` oder `Geschätzt`. Der vorhandene Öffnen-Handler bleibt unverändert. Aufgeben bleibt ein nativer Button mit gleichem Handler, erhält aber die Klasse für eine sekundäre Darstellung. Andere Ansichten und die unvolle Gruppenwortphase bleiben frei von diesen neuen Strukturelementen. |
 | TST-S-079 | Software/UI | Eine gerenderte aktive Spieleransicht behält Gruppen-, Zeit-, Fortschritts-, Aufgaben- und Rolleninformationen, während nächster Schritt und Aufgabenstatus im DOM eindeutig auffindbar sind. Die neue Hierarchie gilt nur bis 40 rem; Tastaturfokus, Buttontypen, vorhandene Aktionen, Polling-Aktualisierung und vorhandene Desktopstruktur bleiben erhalten. |
 | TST-K-023 | Kundenabnahme | Auf einem aktuellen Smartphone die veröffentlichte Spieleransicht als Spielleiter und Mitspieler prüfen: nächster Schritt sichtbar, Statuskarten schnell unterscheidbar, Fortschritt lesbar, Primär- und Aufgeben-Aktion eindeutig verschieden und keine horizontale Überbreite. Anschließend eine Aufgabe öffnen, abgeben und beenden; Spielablauf und Berechtigungen vergleichen. |
+
+## OFF-078 – Gruppenbanner
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-K-024 | Kundenabnahme | Nach Veröffentlichung in allen Gruppenphasen prüfen, dass „DEINE GRUPPE:“ über dem wesentlich größeren Namen auf dem Weihnachts-/Tannenbild erscheint. Lange Gruppennamen müssen umbrechen. In keiner Spielerphase darf ein Link zur Bestenliste vorhanden sein; separate Admin-/Beameröffnung bleibt funktionsfähig. |
+
+## OFF-081 – Admin-Link und Schnellstart
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-K-025 | Kundenabnahme | Auf Adminseite vor und nach Anmeldung prüfen, dass „Anleitung öffnen“ sichtbar ist und zur Erklärung führt. Dort auf Smartphone und Desktop die ersten beiden Bereiche prüfen: Spieler-Schnellstart mit fünf Schritten, danach Admin-Schnellstart mit sechs Schritten, anschließend die bisherigen Detailregeln. Alle Texte müssen ohne Geheimnisse und ohne horizontale Überbreite lesbar sein. |
+
+## OFF-079 und OFF-080 – Rangansicht und Wortvorbereitung
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-K-026 | Kundenabnahme | Während der Rätselphase als Spielleiter eine richtige, falsche und geschätzte Aufgabe prüfen: Aufgabenstatus ohne laufenden Aufgabenplatz. Kopf zeigt nur Gesamtplatz „n von m Gruppen“ und „Rätsel fertig“, keine Punkte. Als Nicht-Spielleiter muss auf dem Smartphone die aktuelle Rangliste mit eigener Markierung, Platz und Punkten direkt in der Spieleransicht erscheinen. Nach Spielende bleiben finale Punkte sichtbar. |
+| TST-K-027 | Kundenabnahme | Bei Gruppengröße 2 und beliebig langen A–Z-Wörtern darf Vorbereitung nicht „Kein passendes Wort …“ melden. Ungültige Zeichen, leere Wortliste, Duplikate oder wirklich unpassende Teilnehmerzahl müssen weiterhin verständlich abgewiesen werden. |
+
+## OFF-082 – Monitor-Präsentation
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-K-028 | Kundenabnahme | Präsentation auf etwa 1280×720, 1920×1200 und mindestens einer schmalen Ansicht prüfen: genau vier Ablaufstationen, QR rechts beziehungsweise danach, keine Überlagerung, keine großen Leerflächen und keine horizontale Seitenrolle. Ablaufkarten und Punktetabelle nutzen die linke Fläche, der QR die rechte Bildschirmhöhe. Tabelle zeigt 1–10 und 11+ sowie Leicht/Mittel/Schwer mit aktuellen gespeicherten Werten. Rollen-, Öffnungszeit-, Versuchs- und Vorläufigkeitshinweise sind sichtbar; ohne Konfiguration erscheint eine verständliche Fehlermeldung statt erfundener Punkte. |
+
+## OFF-083 – Einheitliche Erfolgsmeldung
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-U-042 | Unit/UI | Gruppenwort-Feedback und dauerhafter Zustand verwenden: richtig `✓ Richtig`, falsch `✗ Falsch – Erneut versuchen.`, aufgegeben `Aufgegeben – 0 Punkte`; keine Meldung enthält `Wort gelöst!`, `Leider falsch`, `Vorläufig Platz` oder Sonderpunkte. Folgeaufgaben verwenden `✓ Richtig` beziehungsweise `✗ Falsch – …` mit Restversuchen. Folgeaktionen, Spielleiterbestimmung und Rangliste bleiben vorhanden; finales Ergebnis nach `aufgabe_abgeschlossen` bleibt unverändert. |
+
+## OFF-084 – Rangabruf und Vertragsabgleich
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-S-079B | Software/DB/UI | `get_state` liefert für eine Gruppe dieselbe Gesamt-Rangliste wie `beamer_state`; Spielercontroller ruft im normalen Refresh keinen separaten `beamerState` mehr auf. Fehlt das neue Feld, wird die Rangliste mit verständlicher Fehlermeldung ersetzt und Spielaktionen bleiben möglich. Leere, aber vorhandene Rangliste wird nicht als Fehler behandelt. |
+
+## OFF-085 – Verständliche Betriebswarnungen
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-U-043 | Unit/UI | `reasonText('falsche_phase', context)` liefert je Aktion eine verständliche Meldung. Punktestaffelfehler nennt 9 oder 11 Werte. Nach `uncertain` zeigt der nächste erfolgreiche Refresh „Verbindung wiederhergestellt … nicht erneut senden“; Rang-/Spielzustand bleibt unverändert. |
+| TST-S-080 | Software/UI | Ohne `automatic_end_ready` zeigt Vorbereitung neben dem normalen Listenpunkt eine stark markierte Betriebswarnung, die vor Gruppenbildung und Start ausdrücklich auf Cron-Einrichtung hinweist. |
+
+## OFF-086 – Rollen-, Zeit- und Startklarheit
+
+| Test-ID | Ebene | Prüfschritte / Soll-Ergebnis |
+|---|---|---|
+| TST-U-044 | Unit/UI | Spielleiter erhält nach gelöstem oder aufgegebenem Gruppenwort genau ein sichtbares `DU BIST SPIELLEITER`-Abzeichen; Nicht-Spielleiter keines. Countdown erhält ab 300 Sekunden `warning`, ab 60 Sekunden `urgent` und passende Texte. |
+| TST-S-081 | Software/UI | „Gruppen einteilen“ ist geschlossen und mit `automatic_end_ready=true` aktivierbar; bei `false` deaktiviert. Die Cron-Warnung bleibt sichtbar. Übergang zu true aktiviert den Button ohne weitere Aktion. |

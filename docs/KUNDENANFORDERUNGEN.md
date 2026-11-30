@@ -1,6 +1,6 @@
 # Kundenanforderungen – Weihnachtsfeierspiel
 
-**Dokument-ID:** DOC-002 | **Version:** 0.30 | **Datum:** 20.11.2026
+**Dokument-ID:** DOC-002 | **Version:** 0.36 | **Datum:** 30.11.2026
 
 **Status:** Entwurf; fachliche und technische Freigaben unverändert ausstehend.
 
@@ -223,6 +223,88 @@ Diese Vorschläge sind **keine maßgebliche Quelle**. Maßgeblich sind die Entsc
 |---|---|---|---|
 | SWA-082 | Die Spieleransicht strukturiert vorhandene Zustände und Aktionen gemäß KAN-082 visuell neu. | KAN-082 | Nach Gruppenwort-Abschluss zeigt der Renderer vor den Aufgaben einen rollenabhängigen nächsten Schritt. Punkte/Abschlussfortschritt verwenden einen kompakten, beschrifteten Statusblock. Jede Aufgabenkarte enthält genau einen textlich eindeutigen Status; die vorhandene Titelaktion öffnet Aufgaben unverändert. Sekundäre Aufgeben-Aktionen werden als zurückhaltende Textaktionen statt als gleichgewichtige Primärbuttons dargestellt. Desktop-, Beamer- und Adminansicht sowie Datenzugriff bleiben unverändert; mobile Ausgabe bleibt bis 40 rem gekapselt. |
 
+## OFF-078 – Gruppenbanner und Spielerlinks
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-083 | Die Gruppenzugehörigkeit soll im alten Weihnachtsbild-Stil besonders deutlich erscheinen, ohne Link zur Bestenliste in der Spieleransicht. | Bestätigt (OFF-078) | Nach Anmeldung und Gruppeneinteilung steht „DEINE GRUPPE:“ sichtbar über beziehungsweise direkt am Gruppenbanner. Der Gruppenname erscheint wesentlich größer als die übrigen Spielertexte auf dem vorhandenen Tannen-/Weihnachtsbild. Lange Namen umbrechen ohne horizontale Überbreite. In keiner Spielerphase wird ein Link zur Bestenliste gerendert; die separate Beamer-/Bestenlistenansicht bleibt zugänglich und unverändert. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-083 | Die Spieleransicht realisiert KAN-083 ausschließlich durch Struktur und CSS. | KAN-083 | Die bestehende Spielerbezeichnung erhält eine eigene Beschriftung und ein großes Gruppenbanner mit unveränderter Gruppenkennung. Auf schmalen Displays bleibt der vollständige Name lesbar und bricht um; auf breiteren Displays bleibt der gleiche Stil konsistent. Der bisherige Rendererblock für den Spieler-Bestenlistenlink wird vollständig entfernt. Handler, Daten, Beamerseite, Berechtigungen, API und SQL bleiben unverändert. |
+
+## OFF-081 – Admin-Link und Schnellstart
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-084 | Admins und Spieler sollen die Anleitung schnell erreichen und den gemeinsamen Ablauf ohne ausführliches Lesen verstehen. | Bestätigt (OFF-081) | Die Adminseite zeigt einen sichtbaren Link zur bestehenden Anleitung. Die Anleitung beginnt mit einem kompakten 60-Sekunden-Schnellstart für Spieler und einem getrennten Admin-Schnellstart; anschließend bleiben Ablauf, Rollen, Zeit-/Punkteregeln und Regeln als Detailabschnitte verfügbar. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-084 | Admin- und Erklärseite erfüllen KAN-084 mit statischer Navigation und strukturierter Schnellstart-Darstellung. | KAN-084 | `admin.html` verlinkt relativ auf `erklaerung.html`; der Link ist vor Anmeldung und während des Betriebs erreichbar und öffnet die Anleitung in einer separaten Seite. `erklaerung.html` zeigt vor den bisherigen Detailabschnitten fünf nummerierte Spielerschritte und sechs nummerierte Adminschritte. Die Darstellung verwendet bestehende Papier-/Weihnachtsstile, bleibt mobil lesbar und enthält keine Lösungen, Codes oder neuen API-/Datenzugriffe. |
+
+## OFF-079 und OFF-080 – Rangansicht und Wortvorbereitung
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-085 | Spieler sollen die Rangdarstellung rollengerecht und ohne verwirrende Aufgabenplätze sehen. | Bestätigt (OFF-079) | Abgegebene Rätsel zeigen beim Spieler nur den Ergebnisstatus, etwa „✓ Richtig“. Der Spielleiter sieht oben ausschließlich den aktuellen Gesamtplatz mit Gruppenanzahl und den Rätsel-Fortschritt; Punkte entfallen aus diesem Kopfblock. Nicht-Spielleiter sehen während der Rätselphase direkt auf dem Smartphone ausschließlich die Rangliste mit eigener Gruppe, Platz und Punkten, ohne Rätselübersicht und ohne externen Bestenlistenlink. |
+| KAN-086 | Die Vorbereitungsprüfung darf keine aufgehobenen Vorgaben zu Wortlänge und Gruppengröße melden. | Bestätigt (OFF-080) | Jedes gespeicherte eindeutige A–Z-Wort beliebiger positiver Länge ist gültig. Der Hinweis „Kein passendes Wort für Gruppengröße …“ entsteht nicht mehr; tatsächliche Teilbarkeitsprobleme der Teilnehmerzahl und ungültige Wortlisten werden weiter gemeldet. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-085 | Rang- und Aufgabenstatus werden aus den vorhandenen Spieler-/Beamer-Daten rollengerecht dargestellt. | KAN-085 | Laufende Aufgabenstatus sind nur Ergebnis-, Öffnungs- oder Verfügbarkeitsstatus; Platz wird während des Spiels nicht mehr je Aufgabe angehängt. Das Client lädt für berechtigte Spieler mit Gruppe die vorhandene `beamer_state(null)`-Rangliste, speichert Gesamtplatz und Gruppenanzahl im Zustand und zeigt Spielleitern nur Rang/Gruppenanzahl sowie Rätsel-Fortschritt. Nicht-Spielleiter erhalten eine mobile Rangliste mit Markierung der eigenen Gruppe und keine zusätzliche Rätselübersicht. Nach Spielende bleiben finale Punkte je Aufgabe erhalten. |
+| SWA-086 | Die Vorbereitungsprüfung entspricht den Wortvertragsregeln ohne Längenbezug. | KAN-086 | `roundPreparation` akzeptiert eindeutige nichtleere A–Z-Wörter beliebiger Länge. Es prüft weiterhin Gruppengröße, Aufteilbarkeit der aktuellen Teilnehmerzahl, Spielkonfiguration, Aufgaben und Cron-Bereitschaft, aber keine Wortlänge relativ zur Gruppenstärke. |
+
+## OFF-082 – Verbesserte Monitor-Präsentation
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-087 | Die kurze Monitor-Präsentation erklärt den Ablauf mit vier textarmen Schritten und zeigt die Schwierigkeits-Punktestaffel verständlich. | Bestätigt (OFF-082) | Vier große Stationen decken Anmeldung, Gruppenwort, gemeinsames Lösen und Zeit/Punkte ab. QR steht separat rechts. Die Tabelle enthält Rang 1–11+ als einzelne Spalten und je eine farbige Zeile für Leicht, Mittel und Schwer. Sichtbar sind Spielleiterrolle, Zeitstart beim Öffnen, Versuchsregeln und die Warnung, dass spätere schnellere Gruppen Rang und Punkte bis Spielende verändern können. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-087 | Die Präsentation erfüllt KAN-087 mit einer dynamischen, barrierearmen Punktestaffel. | KAN-087 | `praesentation.html` rendert vier Ablaufkarten und eine eigene Punktetabelle. Die Tabelle lädt über die öffentliche `game_config`-Funktion die tatsächlich gespeicherten Staffeln und zeigt Ränge 1–10 sowie 11+. Bei Fehler erscheint eine klare Meldung statt erfundener Werte; kein Admincode oder Login wird benötigt. QR, Navigation, Rollen- und Ablauftext bleiben erhalten, Layout bleibt auf 1920×1200 ohne horizontales Scrollen und auf kleinen Displays umbruchfähig. |
+
+## OFF-083 – Einheitliche Erfolgsmeldung
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-088 | Gruppen- und Folgeaufgaben sollen dieselben kompakten Ergebnisbestätigungen verwenden. | Bestätigt (OFF-083) | Richtig zeigt `✓ Richtig`, falsch mit weiteren Gruppenwortversuchen `✗ Falsch – Erneut versuchen.` und Aufgeben `Aufgegeben – 0 Punkte`. Bei Folgeaufgaben bleibt die konkrete Restversuchsangabe hinter `✗ Falsch – …` erhalten. Die Meldungen enthalten keinen vorläufigen Platz. Nach Spielende und in Ranglisten bleiben endgültige Plätze/Punkte unverändert sichtbar. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-088 | Der Gruppenwort-Zweig verwendet dieselben Kurztexte wie Folge-Rätsel. | KAN-088 | `player.js` liefert bei richtiger Gruppenworteingabe `✓ Richtig`, bei falscher `✗ Falsch – Erneut versuchen.` und beim Aufgabenpfad ebenfalls Symbol-prefixed Ergebnisfeedback. `renderPlayer` zeigt nach Abschluss `✓ Richtig` oder `Aufgegeben – 0 Punkte`. Die Entscheidung über Spielleiter, Aufgabenfreischaltung, gespeicherte Rang-/Punktewerte und Endergebnis bleibt unverändert. |
+
+## OFF-084 – Rangabruf und Vertragsabgleich
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-089 | Spieler sollen die aktuelle Rangliste mit einem einzigen Statusabruf und verständlicher Fehleranzeige erhalten. | Bestätigt (OFF-084) | Eine Spieleraktualisierung ruft nicht zusätzlich separat `beamer_state` auf. Die bestehende Statusantwort liefert für registrierte Gruppen die Gesamt-Rangliste. Ist die Rangliste wegen eines nicht gemeinsam veröffentlichten Stands nicht vorhanden, erscheint eine verständliche Fehlermeldung statt einer leeren Rangliste; Spielaktionen bleiben bedienbar. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-089 | `get_state` bündelt Status und Gesamt-Rangliste; technische Verträge entsprechen dem aktuellen Webstand. | KAN-089 | `get_state` enthält für Spieler mit Gruppe `live_ranking`; `player.js` leitet daraus Rang und Gruppenanzahl ab und ruft `beamer_state` im Spielerpolling nicht mehr auf. Fehlt das Feld nach stufenweiser Veröffentlichung, wird eine sichtbare Warnung gerendert. `web/API.md` und `UNA-019` beschreiben vier Präsentationsstationen, dynamische Punkttabelle, laufende Spieler-Rangliste und das konfigurierbare automatische Ende ohne historische 45-Minuten-Annahme. |
+
+## OFF-085 – Verständnis- und Betriebswarnungen
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-090 | Spieler und Admins sollen bei Verbindungs-, Phasen- und Vorbereitungsproblemen eindeutige handlungsorientierte Meldungen erhalten. | Bestätigt (OFF-085) | Ein unklarer Eingang wird nach erfolgreichem Statusabruf ausdrücklich als geprüft aufgelöst; „falsche Phase“ wird im Spielerbereich verständlich konkretisiert; Punktestaffelfehler nennt 9 oder 11 Werte; fehlendes automatisches Spielende erscheint vor Gruppeneinteilung als starke Betriebswarnung. Gemeinsame Veröffentlichung von abhängigen SQL-/Webständen wird im Übergabestand ausdrücklich benannt. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-090 | Controller, Texte und Vorbereitung erfüllen KAN-090 ohne Regeländerung. | KAN-090 | `player.js` ersetzt einen `uncertain`-Hinweis nach erfolgreichem Refresh durch eine Meldung mit „Verbindung wiederhergestellt“ und warnt weiterhin vor versehentlichem erneuten Senden. `reasonText` mappt `falsche_phase` anhand eines optionalen Aktionkontexts auf verständliche Meldungen. `roundPreparation` kennzeichnet fehlendes Cron weiterhin als Problem; Adminansicht hebt es vor Gruppenbildung deutlich hervor. Punktestaffeln werden für 9 oder 11 Werte beschrieben; Deployment-/Übergabedokumentation nennt gekoppelte Veröffentlichungen. |
+
+## OFF-086 – Rollen-, Zeit- und Startklarheit
+
+| ID | Anforderung | Status | Abnahmekriterium |
+|---|---|---|---|
+| KAN-091 | Die Spielerrolle, kritische Restzeit und fehlende Startvoraussetzung sollen unmittelbar sichtbar und wirksam sein. | Bestätigt (OFF-086) | Nach Wortabschluss trägt der Spielleiter dauerhaft das sichtbare Abzeichen „DU BIST SPIELLEITER“. Bei höchstens fünf Minuten Restzeit färbt sich der Uhrbereich rot und zeigt „Noch höchstens fünf Minuten!“; bei höchstens einer Minute zusätzlich „Letzte Minute!“. Der Admin kann „Gruppen einteilen“ bei `automatic_end_ready=false` nicht auslösen; die kritische Cron-Warnung erklärt den Block. |
+
+| ID | Softwareanforderung | Quelle | Abnahmekriterium |
+|---|---|---|---|
+| SWA-091 | Die vorhandenen Zustände werden mit klarer Klassen- und Buttonlogik dargestellt. | KAN-091 | `renderPlayer` erzeugt das Rollenabzeichen nur für `leader===true` nach Gruppenwortabschluss. `updateCountdowns` setzt Klassen `warning` bei `game<=300` und `urgent` bei `game<=60`; die Texte bleiben identisch. `renderAdmin` verbindet die Aktivierung des Gruppenbuttons mit Phase/Schlusszustand und `overview.automatic_end_ready !== false`; ein explizit fehlendes Cron blockiert den Button, nicht die übrige Adminoberfläche. |
+
 ## OFF-071 – Behutsame Optimierung der Smartphone-Spieleransicht
 
 | ID | Anforderung | Status | Abnahmekriterium |
@@ -231,7 +313,7 @@ Diese Vorschläge sind **keine maßgebliche Quelle**. Maßgeblich sind die Entsc
 | KAN-075 | Zusätzliche Gruppenwortzeit und vorläufige Platzhinweise sollen in der Smartphone-Spieleransicht nicht erscheinen. | Bestätigt (OFF-071) | Gruppenwortzeit samt Zeitwert wird dort in allen Phasen ausgeblendet; der Hinweis auf den vorläufigen Platz im Erfolg „Wort gelöst!“ und die Platzangabe in der Punkte-/Statusübersicht entfallen. Spielrestzeit, Punkte und Rätsel-Fortschritt bleiben sichtbar; endgültiger Platz nach Spielende und zugrunde liegende Daten bleiben erhalten. Andere Ansichten ändern sich nicht. |
 | KAN-076 | Der Link zur Erklärungs-/Regelseite wird in der Spieleransicht mit „Regeln“ beschriftet. | Bestätigt (OFF-071) | Nur der Linktext ändert sich; Ziel `erklaerung.html`, Inhalt, Funktion und Zugriffsverhalten bleiben gleich. |
 | KAN-077 | Die mobile Rätselübersicht soll ohne allgemeine Abschnittseinleitung auskommen. | Bestätigt (OFF-071) | Auf Smartphones entfallen die Überschrift „RÄTSEL“ und beim Spielleiter der Text „Öffnen startet die Zeit. Drei exakte Versuche, eine Schätzung.“. Kategorien, Aufgaben und Aufgabenstellungen bleiben erhalten; andere rollenbezogene Hinweise bleiben sichtbar. |
-| KAN-078 | Während der Anmeldephase wird in der Spieleransicht kein Bestenlistenlink angezeigt. | Bestätigt (OFF-071) | In Phase `anmeldung` ist der Link verborgen; außerhalb dieser Phase bleiben bisherige Anzeige und Zugriffslogik unverändert. Bestenliste und andere Ansichten ändern sich nicht. |
+| KAN-078 | In der Spieleransicht wird kein Bestenlistenlink angezeigt. | Bestätigt (OFF-071, erweitert durch OFF-078) | Der Link fehlt in allen Phasen; die separate Beamer-/Bestenlistenansicht sowie deren Zugriffslogik bleiben unverändert. |
 | KAN-079 | In der Gruppenwortphase soll die eigene Gruppenzugehörigkeit auf dem Smartphone unmittelbar erkennbar sein. | Bestätigt (OFF-071) | Direkt unter der Spielrestzeit steht dynamisch „DEINE GRUPPE: <Gruppenname>“. Buchstaben, Anweisung und Eingabefeld bleiben darunter. Gestaltung bleibt kompakt; lange Gruppennamen sind lesbar und umbrechen. Gruppenzuordnung und Spielablauf bleiben unverändert. |
 
 | ID | Softwareanforderung | Quelle | Abnahmekriterium |

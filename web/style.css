@@ -503,6 +503,21 @@ body.admin-page {
 }
 .game-clock .time-warning { width: 100%; margin: 0; padding: 0.2rem 0.5rem; background: var(--gold); color: var(--ink); font-weight: 800; }
 .game-clock .time-warning.urgent { background: var(--red); color: white; }
+.game-clock.warning [data-game-countdown] { color: var(--red); font-weight: 900; }
+.game-clock.urgent [data-game-countdown] { animation: time-pulse 1s ease-in-out infinite; }
+@keyframes time-pulse { 50% { opacity: .6; } }
+.leader-badge {
+  padding: .5rem .75rem;
+  color: #fff;
+  background: var(--red);
+  border: 3px double var(--gold);
+  font-family: 'Special Elite', monospace;
+  font-size: clamp(1.15rem, 4vw, 1.7rem);
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-align: center;
+  box-shadow: 3px 3px 0 var(--ink);
+}
 .task-time { font-variant-numeric: tabular-nums; margin: 0; }
 .task-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 0.5rem; }
 
@@ -517,6 +532,12 @@ body.admin-page {
 .beamer-page .time-warning { text-align: center; }
 
 .admin-panel .stack { gap: 0.5rem; }
+.readiness-critical {
+  border: 4px double #8a0014;
+  background: #fbe9eb;
+  color: #8a0014;
+  font-weight: 900;
+}
 .admin-panel .task { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.5rem 1rem; padding: 1rem; border: 1px dashed #5a4b3c; border-radius: 0.2rem; }
 .admin-panel .task p, .admin-panel .task button { grid-column: 1 / -1; margin: 0; }
 .admin-panel .task label { align-self: center; }

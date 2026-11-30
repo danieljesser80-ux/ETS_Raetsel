@@ -2,17 +2,17 @@
 
 ## 0. Sitzungseinstieg und aktueller Arbeitsstand
 
-**Stand 20.11.2026 – lokaler Ordnerarbeitsbereich ohne Git.** Einstieg: Abschnitt 0 und 2, DOC-009; anschließend betroffene IDs. Historische Nachweise weiter unten bleiben erhalten und sind keine neuen Aufträge.
+**Stand 30.11.2026 – lokaler Ordnerarbeitsbereich ohne Git.** Einstieg: Abschnitt 0 und 2, DOC-009; anschließend betroffene IDs. Historische Nachweise weiter unten bleiben erhalten und sind keine neuen Aufträge.
 
 | Thema | Aktueller Stand |
 |---|---|
 | Projekt | GitHub Pages: https://danieljesser80-ux.github.io/ETS_Raetsel/; Repository danieljesser80-ux/ETS_Raetsel; Supabase als Backend. Die aktuelle Arbeitsumgebung ist ein lokaler Ordner ohne Git. |
-| Arbeitsablauf | Änderungen lokal dokumentieren, implementieren und testen. Der Kunde veröffentlicht selbst. Supabase-Änderungen vorher ausdrücklich benennen; SQL führt der Kunde aus. Kein ungefragter Reset oder Live-Spielstart. |
-| Umsetzung | OFF-064 PR #2, OFF-069-Rücknahme PR #10 und OFF-070 PR #11 sind in `main`; OFF-065 PR #4, OFF-066/067 PR #5 und OFF-068 PR #6 ebenfalls. OFF-071, OFF-074 und OFF-075 sind lokal implementiert. Kunde bestätigt am 20.11.2026, dass die Staffelübernahme funktioniert; Prüfstand und genaue Prüfschritte wurden nicht genannt. OFF-073: CSS-Regel auf GitHub Pages gesehen und Funktion vom Kunden bestätigt; keine SQL-Änderung. |
-| Tests und Abnahme | OFF-076, Lauf 014: `npm run test:schnell` 371/371, gezielte View-/Renderer-Tests 65/65 und Konsistenzprüfung sauber. OFF-075 weiterhin mit Lauf 013 und Kundenbestätigung dokumentiert. Geheimnisprüfung meldet bereits vorhandene Treffer in DOC-002, Zeile 116. Keine vollständige Testsuite oder Baseline erstellt; TST-K-022, TST-K-023, echte Smartphone-/Beamerprüfung und Gesamtfreigabe offen. |
-| Supabase | `supabase\schema.sql` enthält lokale OFF-072-, OFF-074- und OFF-075-Änderungen. OFF-075 übernimmt die Punktestaffeln einmalig in `vorbereitet`/`anmeldung`; in späteren Phasen wird die noch ausstehende Übernahme mit Fehler abgelehnt. Der Kunde bestätigt die Funktion, aber nicht ausdrücklich den Prüfstand oder die Live-SQL-Ausführung. Frühere Live-Konfiguration nicht erneut geprüft. |
+| Arbeitsablauf | Änderungen lokal dokumentieren und implementieren. Tests werden nur auf ausdrücklichen Wunsch ausgeführt; der GitHub-Testworkflow ist ausschließlich manuell startbar. Der Kunde veröffentlicht selbst. Konsistenz- und Geheimnisprüfung bleiben verbindlich. Supabase-Änderungen vorher ausdrücklich benennen; SQL führt der Kunde aus. Kein ungefragter Reset oder Live-Spielstart. |
+| Umsetzung | OFF-064 PR #2, OFF-069-Rücknahme PR #10 und OFF-070 PR #11 sind in `main`; OFF-065 PR #4, OFF-066/067 PR #5 und OFF-068 PR #6 ebenfalls. OFF-071, OFF-074 bis OFF-086 sind lokal implementiert. Kunde bestätigt am 20.11.2026, dass die Staffelübernahme funktioniert; Prüfstand und genaue Prüfschritte wurden nicht genannt. OFF-073: CSS-Regel auf GitHub Pages gesehen und Funktion vom Kunden bestätigt; keine SQL-Änderung. |
+| Tests und Abnahme | OFF-086, Lauf 017: 68 gezielte UI-Tests bestanden. OFF-085 Lauf 016, OFF-083 Lauf 015, OFF-076 Lauf 014 und OFF-075 Lauf 013 bleiben dokumentiert. Geheimnisprüfung meldet vorhandene Treffer in DOC-002, Zeile 116. Keine vollständige Testsuite oder Baseline erstellt; Kundenprüfungen TST-K-022 bis TST-K-028 sowie Gesamtfreigabe offen. |
+| Supabase | `supabase\schema.sql` enthält lokale OFF-072-, OFF-074-, OFF-075- und OFF-084-Änderungen. OFF-084 ergänzt `live_ranking` in `get_state`; diese SQL-Änderung muss gemeinsam mit dem aktuellen Webclient veröffentlicht werden. OFF-075 übernimmt die Punktestaffeln einmalig in `vorbereitet`/`anmeldung`; in späteren Phasen wird die noch ausstehende Übernahme mit Fehler abgelehnt. Der Kunde bestätigt OFF-075, aber nicht ausdrücklich den Prüfstand oder die Live-SQL-Ausführung. Frühere Live-Konfiguration nicht erneut geprüft. |
 | Aufgaben | Import OFF-062/063 vom Kunden erfolgreich geprüft; Lauf 010 erkannte acht Aufgaben mit fünf Warnungen. Am 20.11.2026 angehängte Datei lokal mit dem Parser geprüft: 17 Aufgaben, keine Fehler oder Warnungen; sieben reine Auswahlaufgaben benötigen OFF-072 in veröffentlichtem Webclient und Live-Schema. Servervorschau, Übernahme, inhaltliche Prüfung und finale Aufgabenbestätigung offen. Lösungen nicht im Projekt ablegen. |
-| Offene Arbeiten | OFF-076 nach Veröffentlichung auf Smartphone gemäß TST-K-023 prüfen. OFF-075: Funktion vom Kunden bestätigt; vollständiger Umfang von TST-K-022 sowie Prüfstand und Live-SQL-Ausführung nicht bestätigt. Die vorhandenen Treffer der Geheimnisprüfung in DOC-002 müssen getrennt geklärt werden. OFF-073: Kunde bestätigt am 20.11.2026, dass es funktioniert; geprüfte Geräte nicht genannt, vollständiger Smartphone-/Desktop-Nachweis TST-K-021 offen. TST-K-020: OFF-071 nach Veröffentlichung auf echten Smartphones prüfen. OFF-064/070 und OFF-069 nach Veröffentlichung visuell kundenprüfen; reale Probe mit zwei Gruppen, Aufgabenbestätigung, Veröffentlichung und Kundenprüfung offen. Weiter offen: Lastmessung bis 100 Teilnehmer/25 Gruppen, Geräteprüfung, finale Baseline und Gesamtfreigabe. |
+| Offene Arbeiten | OFF-084–086 sind lokal umgesetzt; `supabase\schema.sql` und aktueller Webclient müssen gemeinsam veröffentlicht werden, danach TST-S-079B/TST-S-080/TST-S-081 prüfen. OFF-079–083 bleiben lokal umgesetzt und benötigen Veröffentlichung/Kundenprüfung; Läufe 015–017 dokumentieren die Nachweise. OFF-075: Funktion vom Kunden bestätigt; vollständiger Umfang von TST-K-022 sowie Prüfstand und Live-SQL-Ausführung nicht bestätigt. Die vorhandenen Treffer der Geheimnisprüfung in DOC-002 müssen getrennt geklärt werden. OFF-073: Kunde bestätigt am 20.11.2026, dass es funktioniert; geprüfte Geräte nicht genannt, vollständiger Smartphone-/Desktop-Nachweis TST-K-021 offen. TST-K-020 und visuelle Prüfung OFF-064/069/070/071 bleiben offen. Weiter offen: reale Generalprobe mit zwei Gruppen, Aufgabenbestätigung, Lastmessung bis 100 Teilnehmer/25 Gruppen, Geräteprüfung, finale Baseline und Gesamtfreigabe. |
 | Performance | OFF-058–061 implementiert; reale Mehrverbindungs-/Lastmessung, EXPLAIN, Nutzlast- und Browservergleich nicht nachgewiesen. |
 | Baseline | BL-001 Anforderungsbaseline freigegeben; BL-008 historisch eingefroren, nicht freigegeben. Neue Einsatzbaseline erst nach Generalprobe und Kundenfreigabe. |
 | Geheimnisse | Lösungen, Admincodes und private Schlüssel nicht ins Repository; keine Live-Daten in Testnachweisen. |
@@ -37,6 +37,24 @@
 
 **OFF-076 (20.11.2026):** Smartphone-Spieleransicht nach freigegebener Vorschau lokal umgesetzt und geprüft (Lauf 014). Nächster Schritt, beschrifteter Fortschritt, kompakte Rätselzustände und sekundäre Aufgeben-Aktion sind vorhanden; Spielregeln, API und Daten bleiben unverändert. Veröffentlichung und Smartphone-Kundenprüfung offen.
 
+**OFF-078 (20.11.2026):** Alter Bild-Stil mit wesentlich größerem Gruppennamen und der Beschriftung „DEINE GRUPPE:“ darüber lokal wiederhergestellt; der Spielerlink zur Bestenliste wurde vollständig entfernt. Veröffentlichung und Kundenprüfung offen.
+
+**OFF-079 (22.11.2026):** Rollenabhängige Rangdarstellung umgesetzt: Aufgabenstatus ohne laufenden Platzhinweis; der Spielleiterkopf zeigt nur „Platz <n> von <m> Gruppen“ und „Rätsel fertig“. Nicht-Spielleiter sehen die angepasste Rangliste direkt auf dem Handy. Veröffentlichung und Kundenprüfung offen.
+
+**OFF-080 (22.11.2026):** Veralteter Frontend-Check korrigiert: Vorbereitung akzeptiert eindeutige A–Z-Wörter beliebiger Länge und meldet keine Wortlängen-/Gruppenstärkenbeziehung mehr. Veröffentlichung und Kundenprüfung offen.
+
+**OFF-081 (22.11.2026):** Admin-Link und verbesserte Schnellstart-Anleitung lokal umgesetzt. Die Anleitung beginnt mit fünf Spieler-Schritten und einer sechsteiligen Admin-Checkliste; bestehende Detailregeln bleiben darunter. Veröffentlichung und Kundenprüfung offen.
+
+**OFF-082 (22.11.2026):** Vom Kunden übernommener Vorschlag für die Monitor-Präsentation: vier große textarme Ablaufstationen, QR separat rechts und Punktestaffel mit einzelnen Rangspalten 1–11+ sowie farbigen Zeilen Leicht/Mittel/Schwer. Prominent zeigen: nur Spielleiter öffnet/sendet, Zeit startet beim Öffnen, exakt bis drei Versuche beziehungsweise eine Abgabe, schnell und richtig gibt mehr Punkte, Platz und Punkte bleiben bis Spielende vorläufig. Umsetzung wartet auf „umsetzen“.
+
+**OFF-083 (30.11.2026):** Erfolgreiches Gruppenrätsel zeigt jetzt lokal dieselbe kompakte Meldung `✓ Richtig` wie Folgeaufgaben; `Wort gelöst! Vorläufig Platz …` wurde entfernt. Veröffentlichung und Kundenprüfung offen.
+
+**OFF-084 (30.11.2026):** Spielerstatus und Rangliste sind im selben `get_state`-Abruf gebündelt; separater `beamer_state`-Pollingabruf entfällt. Fehlende Rangdaten werden sichtbar gemeldet. Technische Web-/Architekturverträge wurden auf aktuellen Stand korrigiert. Webclient und SQL gemeinsam veröffentlichen.
+
+**OFF-085 (30.11.2026):** Reconnect wird nach erfolgreichem Abruf eindeutig aufgelöst, Phasenfehler sind handlungsbezogen, Punktestaffelfehler nennt 9/11 Werte, fehlendes Cron wird stark gewarnt und gekoppelte SQL-/Webveröffentlichung ist vorgeschrieben. Lauf 016: 139 gezielte Webtests bestanden.
+
+**OFF-086 (30.11.2026):** Spielleiter tragen nach Wortabschluss dauerhaft „DU BIST SPIELLEITER“; Restzeit wird ab fünf Minuten und ab einer Minute visuell dringlich, und „Gruppen einteilen“ bleibt bei fehlendem Cron deaktiviert. Lauf 017: 68 gezielte UI-Tests bestanden.
+
 **Pflege:** Tatsächliche Änderungen, Tests, Veröffentlichung und Abnahme getrennt dokumentieren. Historische Angaben nicht als aktuellen Stand ausgeben.
 
 ## 1. Dokumentstand und Vorgehen
@@ -44,7 +62,7 @@
 | Merkmal | Stand |
 |---|---|
 | Dokument-ID | DOC-001 |
-| Version | 0.82 |
+| Version | 0.98 |
 | Datum | 20.11.2026 |
 | Status | Baseline für ersten Release freigegeben (AEN-006) |
 | Zweck | Gemeinsame Grundlage für Anforderungen, Änderungen, Architektur, Implementierung und Prüfung |
@@ -118,13 +136,13 @@ Jede ID hat genau eine maßgebliche Definitionsstelle. Querverweise und die Matr
 
 | Dokument-ID | Dokument | Maßgeblicher Inhalt | Version |
 |---|---|---|---|
-| DOC-001 | [Übersicht und Rückverfolgbarkeit](ANFORDERUNGEN.md) | Sitzungseinstieg/Arbeitsstand, Vorgehen, KI-Arbeitsstrategie, Statusbegriffe, Dokumentverzeichnis, Matrix und Freigabestand | 0.82 |
-| DOC-002 | [Kunden- und Softwareanforderungen](docs/KUNDENANFORDERUNGEN.md) | KAN, ENT, Entscheidungen, Aufgabenideen und SWA | 0.30 |
-| DOC-004 | [Architektur und Komponenten](docs/ARCHITEKTUR.md) | ARC, UNA, Daten-/Zustandsentwurf und Infrastrukturrahmen | 0.27 |
-| DOC-006 | [Testkonzept und Testspezifikation](docs/TESTSPEZIFIKATION.md) | TST, Testkonzept und Nachweisregeln | 0.36 |
-| DOC-007 | [Änderungsregister](docs/AENDERUNGSREGISTER.md) | AEN und Dokumenthistorie | 0.82 |
-| DOC-008 | [Änderungsanträge](docs/AENDERUNGSANTRAEGE.md) | Änderungsanträge (OFF) mit Status und Statusverlauf; nie gelöscht | 0.62 |
-| DOC-009 | [Konfigurationsmanagement](docs/KONFIGURATIONSMANAGEMENT.md) | Änderungskontrolle, Konfigurationselemente, Baselines (BL) | 1.2 (rekonstruiert) |
+| DOC-001 | [Übersicht und Rückverfolgbarkeit](ANFORDERUNGEN.md) | Sitzungseinstieg/Arbeitsstand, Vorgehen, KI-Arbeitsstrategie, Statusbegriffe, Dokumentverzeichnis, Matrix und Freigabestand | 0.98 |
+| DOC-002 | [Kunden- und Softwareanforderungen](docs/KUNDENANFORDERUNGEN.md) | KAN, ENT, Entscheidungen, Aufgabenideen und SWA | 0.36 |
+| DOC-004 | [Architektur und Komponenten](docs/ARCHITEKTUR.md) | ARC, UNA, Daten-/Zustandsentwurf und Infrastrukturrahmen | 0.33 |
+| DOC-006 | [Testkonzept und Testspezifikation](docs/TESTSPEZIFIKATION.md) | TST, Testkonzept und Nachweisregeln | 0.43 |
+| DOC-007 | [Änderungsregister](docs/AENDERUNGSREGISTER.md) | AEN und Dokumenthistorie | 0.98 |
+| DOC-008 | [Änderungsanträge](docs/AENDERUNGSANTRAEGE.md) | Änderungsanträge (OFF) mit Status und Statusverlauf; nie gelöscht | 0.78 |
+| DOC-009 | [Konfigurationsmanagement](docs/KONFIGURATIONSMANAGEMENT.md) | Änderungskontrolle, Konfigurationselemente, Baselines (BL) | 1.3 (rekonstruiert) |
 | DOC-010 | [Aufgabenformat](docs/AUFGABENFORMAT.md) | Ergänzende technische Formatbeschreibung für den Aufgabenimport | 0.3 |
 Die [ursprüngliche Gesamtsammlung v0.1](docs/archiv/ANFORDERUNGEN-v0.1.md) ist ausschließlich ein historischer, unveränderter Stand und keine aktive Definitionsquelle.
 
@@ -162,16 +180,25 @@ Seit AEN-022 bildet die Matrix Kundenanforderungen auf Testnachweise ab. Kundena
 | KAN-080 | TST-U-039, TST-K-021 |
 | KAN-081 | TST-U-040, TST-S-078, TST-K-022 |
 | KAN-082 | TST-U-041, TST-S-079, TST-K-023 |
+| KAN-083 | TST-K-024 |
+| KAN-084 | TST-K-025 |
+| KAN-085 | TST-K-026 |
+| KAN-086 | TST-K-027 |
+| KAN-087 | TST-K-028 |
+| KAN-088 | TST-U-042 |
+| KAN-089 | TST-S-079B |
+| KAN-090 | TST-U-043, TST-S-080 |
+| KAN-091 | TST-U-044, TST-S-081 |
 
 ## 4. Freigabe- und Entwicklungsstand
 
 | Ebene | Stand |
 |---|---|
 | Kundenanforderungen | ENT-008 bleibt offen; Anforderungsbaseline für ersten Release freigegeben (AEN-006), Folgeänderungen beauftragt, keine neue Release-Freigabe |
-| Softwareanforderungen | DOC-002 enthält die rekonstruierten Basisanforderungen und Ergänzungen bis SWA-082; abgelöste Regeln sind gekennzeichnet. |
+| Softwareanforderungen | DOC-002 enthält die rekonstruierten Basisanforderungen und Ergänzungen bis SWA-089; abgelöste Regeln sind gekennzeichnet. |
 | Architektur | GitHub Pages + Supabase vom Kunden gewählt (ENT-011); Details Entwurf |
-| Komponentenanforderungen | Abgeleiteter Entwurf, ergänzt bis UNA-053; Details und Status siehe DOC-004. |
-| Implementierung | OFF-064/069/070 sind laut PR #2/#10/#11 in `main`. OFF-071, OFF-074, OFF-075 und OFF-076 lokal umgesetzt; Veröffentlichung steht aus. |
+| Komponentenanforderungen | Abgeleiteter Entwurf, ergänzt bis UNA-060; Details und Status siehe DOC-004. |
+| Implementierung | OFF-064/069/070 sind laut PR #2/#10/#11 in `main`. OFF-071, OFF-074 bis OFF-084 lokal umgesetzt; Veröffentlichung steht aus. |
 | Tests | OFF-076 Lauf 014: 371 schnelle Tests und 65 gezielte View-/Renderer-Tests bestanden; Konsistenzprüfung sauber. Geheimnisprüfung meldet bestehende Treffer in DOC-002. Vollständige Testsuite nicht ausgeführt. Smartphone-/Beamer- und Kundenprüfung bleiben offen. |
 | Baseline / Kundenabnahme / Release | Konfigurationsmanagement nach DOC-009 (AEN-014). BL-001: Anforderungsbaseline „v0.5“ für den ersten Release vom Kunden freigegeben am 05.11.2026 (AEN-006). BL-002: Gesamtstand eingefroren, Freigabe offen. BL-003 bis BL-007 abgelöst. BL-008: Stand nach AEN-021 eingefroren, Freigabe offen; die nächste Baseline folgt vor der Generalprobe (AEN-022). Kundenabnahme und Release nicht erfolgt. |
 
@@ -280,8 +307,8 @@ OFF-041 (AEN-041) ist gesammelt/geklärt: Geocaching in der Spielerübersicht da
 | Offen beim Kunden | GitHub-Konto/Repository mit Pages; Supabase-Konto/Projekt; Hauptsitzung auf Sonnet 5.5; Autopilot und Freigabe der Befehle. |
 | Nur durch Menschen prüfbar | Smartphone-Tests (Chrome, Safari), Kundenabnahme, Lasttest mit 100 Spielern kurz vor der Feier. |
 | Vorgehen | Neue Sitzungen starten mit DOC-001; Entscheidungen stehen in DOC-002 Abschnitt 2, Änderungen in DOC-007. |
-| Änderungsablauf | Änderungswünsche werden als Anträge (OFF) in DOC-008 gesammelt, nie gelöscht, sondern mit Status und Verlauf geführt, und erst auf Anweisung des Kunden in einem Zug umgesetzt (Dokumente, Code, Tests, Konsistenzprüfung). Bei Unklarheit wird vorher nachgefragt. Konfigurationsmanagement und Baselines: DOC-009. (AEN-012, AEN-013, AEN-014) |
-| Konsistenzregel | Nach jeder Änderung an Dokumenten oder Code wird die Konsistenz geprüft: jede ID genau einmal definiert (Matrix und historische Vorschläge ausgenommen), keine Referenz ohne Definition, lokale Links gültig, Versionen in Kopfzeile, Dokumentverzeichnis und Dokumenthistorie gleich, `npm test` grün. Ergebnis wird berichtet, auch wenn nicht geprüft werden konnte. (AEN-010) |
+| Änderungsablauf | Änderungswünsche werden als Anträge (OFF) in DOC-008 gesammelt, nie gelöscht, sondern mit Status und Verlauf geführt, und erst auf Anweisung des Kunden in einem Zug umgesetzt (Dokumente, Code und Konsistenzprüfung; Tests und neue Testdateien nur auf ausdrücklichen Wunsch). Bei Unklarheit wird vorher nachgefragt. Konfigurationsmanagement und Baselines: DOC-009. (AEN-012, AEN-013, AEN-014, geändert durch AEN-081) |
+| Konsistenzregel | Nach jeder Änderung an Dokumenten oder Code wird die Konsistenz geprüft: jede ID genau einmal definiert (Matrix und historische Vorschläge ausgenommen), keine Referenz ohne Definition, lokale Links gültig, Versionen in Kopfzeile, Dokumentverzeichnis und Dokumenthistorie gleich. Automatisierte Tests sind optional und seit AEN-081 nur nach ausdrücklichem Wunsch beziehungsweise manuell auszuführen. (AEN-010, geändert durch AEN-081) |
 | Altdateien | index.html, falsch.html, geloest.html, style.css, n8n-* sind nicht bewertet und gehören nicht zur Baseline. |
 
 ## OFF-070 – Freigabe und Rückverfolgbarkeit (17.11.2026)

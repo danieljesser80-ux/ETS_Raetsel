@@ -102,6 +102,25 @@ create table if not exists public.display_tokens (
 alter table public.round add column if not exists group_min integer not null default 4;
 alter table public.round add column if not exists group_max integer not null default 6;
 alter table public.round add column if not exists config_rev bigint not null default 0;
+alter table public.round add column if not exists point_schedules_off075_applied boolean not null default false;
+do $$
+declare
+  r public.round%rowtype;
+  new_schedules constant jsonb :=
+    '{"leicht":[15,13,11,9,7,6,5,4,3,2,2],"mittel":[30,26,22,19,16,13,11,9,7,6,5],"schwer":[45,39,34,29,24,20,17,14,11,9,8]}'::jsonb;
+begin
+  select * into strict r from public.round where id = 1 for update;
+  if not r.point_schedules_off075_applied then
+    if r.phase not in ('vorbereitet', 'anmeldung') then
+      raise exception 'OFF-075: Punktestaffeln können nur in Phase vorbereitet oder anmeldung übernommen werden; eingeteilte und abgeschlossene Runden bleiben unverändert.';
+    end if;
+    update public.round
+       set point_schedules = new_schedules,
+           config_rev = config_rev + case when point_schedules is distinct from new_schedules then 1 else 0 end,
+           point_schedules_off075_applied = true
+     where id = 1;
+  end if;
+end $$;
 do $$
 begin
   if not exists (select 1 from pg_constraint where conname = 'round_group_size_check') then
@@ -496,6 +515,7 @@ declare
   wr public.results;
   meta jsonb;
   rk_all jsonb;
+  live_ranking jsonb := '[]'::jsonb;
 begin
   perform public.expire_game();
   rk_all := public.ranking_json();
@@ -579,6 +599,16 @@ begin
                 from public.groups g left join public.rank_rows(rk_all) x on x.g_id = g.id
                group by g.id) s where s.gid = p.group_id;
     end if;
+    select coalesce(jsonb_agg(jsonb_build_object(
+                     'group', z.name, 'points', z.points, 'rank', z.rank) order by z.rank, z.name), '[]'::jsonb)
+      into live_ranking
+      from (
+                select g.name, coalesce(sum(x.pts), 0)::int as points,
+                  rank() over (order by coalesce(sum(x.pts), 0) desc)::int as rank
+                from public.groups g
+                left join public.rank_rows(rk_all) x on x.g_id = g.id
+                group by g.id, g.name
+      ) z;
   end if;
 
   select coalesce(jsonb_agg(l.letter order by l.position), '[]'::jsonb)
@@ -592,7 +622,8 @@ begin
     'word_completed', wr.group_id is not null, 'word_outcome', wr.outcome,
     'word_started_ms', case when p.group_id is not null then public.epoch_ms(r.words_started_at) end,
     'word_duration_ms', case when wr.group_id is not null
-      then public.epoch_ms(wr.solved_at) - public.epoch_ms(coalesce(r.words_started_at, wr.solved_at)) end) || meta;
+      then public.epoch_ms(wr.solved_at) - public.epoch_ms(coalesce(r.words_started_at, wr.solved_at)) end,
+    'live_ranking', live_ranking) || meta;
 end $$;
 
 create or replace function public.submit_answer(p_answer text) returns jsonb

@@ -61,15 +61,11 @@ const sync = createRefreshLoop({
     await api.ensureSession();
     const s = await api.getState();
     if (!s || !s.ok) throw new Error(reasonText(s?.reason));
-    if (s.group && s.phase !== 'anmeldung') {
-      try {
-        const board = await api.beamerState(null);
-        if (board?.ok) {
-          s.liveRanking = board.ranking || [];
-          s.liveStanding = s.liveRanking.find(r => r.group === s.group.name) || null;
-          s.liveGroupCount = s.liveRanking.length;
-        }
-      } catch { /* Ranking unavailable: retain normal gameplay. */ }
+    if (s.group) {
+      s.liveRanking = s.live_ranking || [];
+      s.liveRankingError = !Array.isArray(s.live_ranking);
+      s.liveStanding = s.liveRanking.find(r => r.group === s.group.name) || null;
+      s.liveGroupCount = s.liveRanking.length;
     }
     return s;
   },
@@ -80,9 +76,10 @@ const sync = createRefreshLoop({
     state = s;
     stateKey_ = key;
     if (notice.dataset.pending) setNotice('');
-    if (notice.dataset.conn) {
+    if (notice.dataset.conn || notice.dataset.uncertain) {
       delete notice.dataset.conn;
-      setNotice('');
+      delete notice.dataset.uncertain;
+      setNotice('Verbindung wiederhergestellt – aktueller Aufgabenstatus geprüft. Bitte nicht erneut senden.', 'info');
     }
     if (!unchanged) draw();
   },
@@ -104,7 +101,7 @@ const handlers = {
     pending();
     try {
       const r = await api.joinRound(name);
-      setNotice(r && r.ok ? '' : reasonText(r && r.reason), r && r.ok ? 'info' : 'error');
+      setNotice(r && r.ok ? '' : reasonText(r && r.reason, 'anmelden'), r && r.ok ? 'info' : 'error');
     } catch (e) {
       uncertain();
     } finally {
@@ -123,9 +120,9 @@ const handlers = {
     if (btn) btn.disabled = true;
     try {
       const r = await api.submitAnswer(answer);
-      if (!r || !r.ok) setFeedback('wort', 'error', reasonText(r && r.reason));
-      else if (r.correct) setFeedback('wort', 'success', `Richtig! Vorläufig Platz ${r.rank}`);
-      else setFeedback('wort', 'error', 'Leider falsch');
+      if (!r || !r.ok) setFeedback('wort', 'error', reasonText(r && r.reason, 'wort'));
+      else if (r.correct) setFeedback('wort', 'success', '✓ Richtig');
+      else setFeedback('wort', 'error', '✗ Falsch – Erneut versuchen.', { persistent: true });
     } catch (e) {
       uncertain();
     } finally {
@@ -149,7 +146,7 @@ const handlers = {
         ui.openTaskId = taskId;
         ui.feedback = null;
       } else {
-        setNotice(reasonText(r && r.reason), 'error');
+        setNotice(reasonText(r && r.reason, 'aufgabe_oeffnen'), 'error');
       }
     } catch (e) {
       uncertain();
@@ -172,13 +169,13 @@ const handlers = {
         if (task) Object.assign(task, r);
       }
       if (!r || !r.ok) {
-        setFeedback(taskId, 'error', reasonText(r && r.reason));
+        setFeedback(taskId, 'error', reasonText(r && r.reason, 'aufgabe_senden'));
       } else if (r.correct === true) {
-        setFeedback(taskId, 'success', 'Richtig!', { closeTask: true });
+        setFeedback(taskId, 'success', '✓ Richtig', { closeTask: true });
       } else if (r.correct === false) {
         const left = r.attempts_remaining;
         const remaining = r.submitted ? 'Keine weiteren Versuche.' : `Noch ${left} ${left === 1 ? 'Versuch' : 'Versuche'}.`;
-        setFeedback(taskId, 'error', `Falsch – ${remaining}`, { closeTask: r.submitted === true, persistent: r.submitted !== true });
+        setFeedback(taskId, 'error', `✗ Falsch – ${remaining}`, { closeTask: r.submitted === true, persistent: r.submitted !== true });
       } else {
         setFeedback(taskId, 'info', 'Geschätzt – abgegeben', { closeTask: true });
       }
@@ -198,11 +195,11 @@ const handlers = {
     pending();
     try {
       const result = await api.giveUp(scope);
-      if (!result?.ok) setFeedback(scope, 'error', reasonText(result?.reason));
+      if (!result?.ok) setFeedback(scope, 'error', reasonText(result?.reason, 'aufgeben'));
       else {
         if (scope !== 'wort') ui.openTaskId = null;
         ui.feedback = null;
-        setNotice('Aufgegeben – 0 Punkte.', 'info');
+        setNotice('Aufgegeben – 0 Punkte', 'info');
       }
     } catch (error) {
       uncertain();

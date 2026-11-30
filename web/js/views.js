@@ -145,6 +145,8 @@ export function updateCountdowns(root, state, nowMs) {
   const game = gameSeconds(state, nowMs);
   for (const n of root.querySelectorAll('[data-game-countdown]')) {
     n.textContent = game === null ? '–' : formatClock(game);
+    n.closest('.game-clock')?.classList.toggle('warning', game !== null && game <= 300);
+    n.closest('.game-clock')?.classList.toggle('urgent', game !== null && game <= 60);
   }
   for (const n of root.querySelectorAll('[data-time-warning]')) {
     const text = game === null || game <= 0 ? '' : game <= 60 ? 'Letzte Minute!' : game <= 300 ? 'Noch höchstens fünf Minuten!' : '';
@@ -484,6 +486,13 @@ export function renderPlayer(root, state, handlers = {}, nowMs = Date.now()) {
       card.append(list);
       card.append(taskTime(doc, state.word_started_ms, state.word_duration_ms, state, nowMs, 'Gruppenwortzeit', 'group-word-time'));
       if (wordCompleted) {
+        if (state.leader === true) {
+          card.append(el(doc, 'p', {
+            cls: 'leader-badge',
+            text: 'DU BIST SPIELLEITER',
+            attrs: { role: 'status' },
+          }));
+        }
         card.append(el(doc, 'aside', { cls: 'player-next-step', attrs: { 'aria-label': 'Nächster Schritt' } }, [
           el(doc, 'p', { cls: 'player-next-step-label', text: 'Als Nächstes' }),
           el(doc, 'strong', {
@@ -498,17 +507,9 @@ export function renderPlayer(root, state, handlers = {}, nowMs = Date.now()) {
           }),
         ]));
         if (state.word_outcome === 'given_up') {
-          card.append(el(doc, 'p', { cls: 'message info', text: 'Gruppenwort aufgegeben – 0 Punkte' }));
-        } else if (state.solved.points !== undefined) {
-          card.append(el(doc, 'p', {
-            cls: 'message success',
-            text: `Wort gelöst! Platz ${state.solved.rank} – ${state.solved.points} Punkte`,
-          }));
+          card.append(el(doc, 'p', { cls: 'message info', text: 'Aufgegeben – 0 Punkte' }));
         } else {
-          card.append(el(doc, 'p', { cls: 'message success' }, [
-            doc.createTextNode('Wort gelöst! '),
-            el(doc, 'span', { cls: 'provisional-place', text: `Vorläufig Platz ${state.solved.rank}` }),
-          ]));
+          card.append(el(doc, 'p', { cls: 'message success', text: '✓ Richtig' }));
         }
         if (state.leader === true) {
           const tasks = state.tasks || [];
@@ -524,15 +525,23 @@ export function renderPlayer(root, state, handlers = {}, nowMs = Date.now()) {
             ]),
           ]));
         } else {
-          const board = rankingList(doc, state.liveRanking, true);
-          board.classList.add('player-mobile-ranking');
-          const own = [...board.children].find((row) =>
-            row.querySelector('.rname')?.firstChild?.textContent === state.group.name);
-          own?.classList.add('own-group');
-          card.append(el(doc, 'section', { cls: 'player-ranking stack' }, [
-            sectionTitle(doc, 'Aktuelle Rangliste'),
-            board,
-          ]));
+          if (state.liveRankingError) {
+            card.append(el(doc, 'p', {
+              cls: 'message error',
+              text: 'Aktuelle Rangliste derzeit nicht verfügbar. Du kannst weiter mit deiner Gruppe spielen.',
+              attrs: { role: 'alert' },
+            }));
+          } else {
+            const board = rankingList(doc, state.liveRanking, true);
+            board.classList.add('player-mobile-ranking');
+            const own = [...board.children].find((row) =>
+              row.querySelector('.rname')?.firstChild?.textContent === state.group.name);
+            own?.classList.add('own-group');
+            card.append(el(doc, 'section', { cls: 'player-ranking stack' }, [
+              sectionTitle(doc, 'Aktuelle Rangliste'),
+              board,
+            ]));
+          }
         }
         if (state.leader === true) card.append(...taskOverview(doc, state, handlers, nowMs));
       } else {
@@ -572,7 +581,7 @@ export function renderPlayer(root, state, handlers = {}, nowMs = Date.now()) {
     } else {
       card.append(el(doc, 'p', { cls: 'message info', text: 'Die Spiele sind beendet.' }));
     }
-    if (state.word_outcome === 'given_up') card.append(el(doc, 'p', { text: 'Gruppenwort aufgegeben – 0 Punkte' }));
+    if (state.word_outcome === 'given_up') card.append(el(doc, 'p', { text: 'Aufgegeben – 0 Punkte' }));
     if (state.word_completed || state.solved) card.append(...taskOverview(doc, state, handlers, nowMs));
     else card.append(el(doc, 'p', { cls: 'message info', text: 'Eure Gruppe hat das Wort nicht gelöst.' }));
   } else {
@@ -708,7 +717,7 @@ export function renderAdmin(root, overview, handlers = {}, nowMs = Date.now()) {
       handlers.onStart && handlers.onStart(Number(liveRoot.querySelector('[name="seconds"]').value)),
     ),
     mk('close', 'Anmeldung schließen', phase === 'anmeldung', 'secondary', call('onClose')),
-    mk('form', 'Gruppen einteilen', phase === 'anmeldung' && closed, 'primary', call('onForm')),
+    mk('form', 'Gruppen einteilen', phase === 'anmeldung' && closed && overview.automatic_end_ready !== false, 'primary', call('onForm')),
     mk('finish', 'Spiele beenden', phase === 'wortaufgabe_aktiv', 'secondary', call('onFinish')),
     mk('reset', 'Alles zurücksetzen', true, 'danger', call('onReset')),
     mk('beamer', 'Beamer-Ansicht', true, 'secondary', call('onBeamer')),
@@ -946,6 +955,14 @@ export function renderAdmin(root, overview, handlers = {}, nowMs = Date.now()) {
       : missing.length ? 'Vorbereitung noch unvollständig' : 'Bereit zum Start' }));
   const problems = el(doc, 'ul');
   for (const problem of missing) problems.append(el(doc, 'li', { text: problem }));
+  const cronMissing = missing.includes('Automatisches Spielende: Supabase Cron noch nicht eingerichtet');
+  if (cronMissing) {
+    preparation.append(el(doc, 'p', {
+      cls: 'message error readiness-critical',
+      text: 'Achtung: Das automatische Spielende ist nicht eingerichtet. Nicht starten – Supabase Cron zuerst aktivieren und Seite neu laden.',
+      attrs: { role: 'alert' },
+    }));
+  }
   preparation.append(problems);
   const taskList = el(doc, 'section', { cls: 'card stack' }, [sectionTitle(doc, 'Aufgabenübersicht')]);
   for (const task of overview.tasks || []) taskList.append(el(doc, 'p', {}, [

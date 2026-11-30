@@ -1,6 +1,6 @@
 # Konfigurationsmanagement – Weihnachtsfeierspiel
 
-**Dokument-ID:** DOC-009 | **Version:** 1.2 | **Datum:** 15.11.2026
+**Dokument-ID:** DOC-009 | **Version:** 1.3 | **Datum:** 20.11.2026
 
 Rekonstruktion der fehlenden Datei anhand DOC-001, DOC-007 und DOC-008; keine Wiederherstellung des unbekannten Originalwortlauts. [Einstieg](../ANFORDERUNGEN.md).
 
@@ -8,9 +8,11 @@ Rekonstruktion der fehlenden Datei anhand DOC-001, DOC-007 und DOC-008; keine Wi
 
 1. OFF erfassen und Kundenentscheidung dokumentieren; IDs nie wiederverwenden.
 2. AEN mit Auswirkungen auf KAN, SWA, ARC, UNA, TST und Konfigurationselemente erfassen.
-3. Branch aus main; Dokumentation, Code und Tests gemeinsam ändern. Historische Nachweise erhalten.
-4. Automatisierte Tests und Konsistenzprüfung; bei grünen Tests nach main mergen gemäß Kundenregel. GitHub Pages danach visuell prüfen. Abweichungen und Abnahme dokumentieren.
+3. Branch aus main; Dokumentation und betroffenen Code gemeinsam ändern. Historische Nachweise erhalten. Tests und Testdateien werden nur nach ausdrücklichem Kundenwunsch ergänzt oder ausgeführt.
+4. Konsistenzprüfung ist nach Änderungen verbindlich. Automatisierte Tests sind optional und können lokal oder über den manuellen GitHub-Workflow gestartet werden; ein Testlauf ist keine Voraussetzung für die Veröffentlichung. GitHub Pages danach visuell prüfen. Abweichungen und Abnahme dokumentieren.
 5. Supabase-Änderungen vorab ausdrücklich benennen; Kunde führt SQL aus. Keine ungefragte Mutation der Live-Konfiguration, kein Reset oder Spielstart.
+
+Abhängige Änderungen an `supabase\schema.sql` und Webclient sind als gekoppelte Veröffentlichung zu behandeln: Beide Stände gemeinsam veröffentlichen, nicht nacheinander als getrennte funktionsfähige Version betrachten.
 
 ## Konfigurationselemente
 
@@ -25,7 +27,7 @@ Rekonstruktion der fehlenden Datei anhand DOC-001, DOC-007 und DOC-008; keine Wi
 
 ## Baselines
 
-Eine Baseline benennt Commit, Dokumentversionen, Schema-/Deploymentstand, Testnachweise, offene Abweichungen und Freigabe. Eine Veröffentlichung oder Designabnahme ersetzt keine Gesamtfreigabe.
+Eine Baseline benennt Commit, Dokumentversionen, Schema-/Deploymentstand, vorhandene optionale Testnachweise, offene Abweichungen und Freigabe. Eine Veröffentlichung oder Designabnahme ersetzt keine Gesamtfreigabe.
 
 | ID | Historischer Stand |
 |---|---|

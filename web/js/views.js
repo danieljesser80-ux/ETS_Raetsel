@@ -384,10 +384,14 @@ function taskOverview(doc, state, handlers, nowMs) {
     listen(toggle, 'click', (event) => {
       const button = event.currentTarget;
       const next = button.getAttribute('aria-expanded') !== 'true';
-      if (next) openCategories.add(group.name); else openCategories.delete(group.name);
-      button.setAttribute('aria-expanded', String(next));
-      const panel = button.ownerDocument.getElementById(panelId);
-      if (panel) panel.hidden = !next;
+      openCategories.clear();
+      if (next) openCategories.add(group.name);
+      for (const other of button.ownerDocument.querySelectorAll('.category-toggle')) {
+        const expanded = next && other.dataset.category === group.name;
+        other.setAttribute('aria-expanded', String(expanded));
+        const otherPanel = button.ownerDocument.getElementById(other.getAttribute('aria-controls'));
+        if (otherPanel) otherPanel.hidden = !expanded;
+      }
     });
     out.push(el(doc, 'h3', {}, [toggle]));
     const panel = el(doc, 'div', { cls: 'stack category-panel', attrs: { id: panelId } });
